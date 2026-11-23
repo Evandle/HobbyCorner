@@ -109,6 +109,14 @@ class HubDetailTests(HubTestCase):
         page = self.client.get(reverse("hubs:detail", args=[pending.id]))
         self.assertNotContains(page, reverse("chat:room", args=[pending.id]))
 
+    def test_members_of_an_approved_hub_get_a_link_to_its_meetups(self):
+        meetups_url = f"{reverse('discovery:list')}?hub={self.hub.id}"
+        detail = reverse("hubs:detail", args=[self.hub.id])
+        self.login(self.stranger)
+        self.assertNotContains(self.client.get(detail), meetups_url)
+        HubMembership.objects.create(user=self.stranger, hub=self.hub)
+        self.assertContains(self.client.get(detail), meetups_url)
+
     def test_missing_hub_is_a_404(self):
         self.login(self.member)
         self.assertEqual(self.client.get(reverse("hubs:detail", args=[999999])).status_code, 404)

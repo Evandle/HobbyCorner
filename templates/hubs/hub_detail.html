@@ -31,6 +31,7 @@
                 {% if is_member %}
                     <div class="d-flex flex-wrap gap-2">
                     <a href="{% url 'chat:room' hub.id %}" class="btn btn-primary hub-action d-inline-flex align-items-center">Open chat</a>
+                    <a href="{% url 'discovery:list' %}?hub={{ hub.id }}" class="btn btn-outline-primary hub-action d-inline-flex align-items-center">Meetups</a>
                     <form method="post" action="{% url 'hubs:leave' hub.id %}" data-confirm="Leave {{ hub.name }}?">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{% url 'hubs:detail' hub.id %}">
