@@ -1,0 +1,9 @@
+{% if sql %}
+<details class="card p-3 mt-4">
+    <summary class="fw-semibold">View SQL</summary>
+    <p class="small text-muted mt-3 mb-1">Django ORM code (apps/hubs/queries.py)</p>
+    <pre class="bg-light border rounded p-3 small mb-3" style="white-space: pre-wrap; word-break: break-word;"><code>{{ orm }}</code></pre>
+    <p class="small text-muted mb-1">SQL that Django sent to Supabase</p>
+    <pre class="bg-light border rounded p-3 small mb-0" style="white-space: pre-wrap; word-break: break-word;"><code>{{ sql }}</code></pre>
+</details>
+{% endif %}

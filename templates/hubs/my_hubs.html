@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Hubs · Hobby Corner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/hubs/hubs.css' %}">{% endblock %}
+{% block content %}
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">My Hubs</h1>
+        <p class="text-muted mb-0">The Hubs you belong to, each with the member who requested it.</p>
+    </div>
+    <a href="{% url 'hubs:list' %}" class="btn btn-outline-secondary hub-action d-inline-flex align-items-center">All Hubs</a>
+</header>
+
+{% if hubs %}
+<section class="card p-4" aria-labelledby="my-hubs-title">
+    <h2 class="h5 mb-3" id="my-hubs-title">{{ hubs|length }} Hub{{ hubs|length|pluralize }}</h2>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Hub</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Requested by</th>
+                    <th scope="col">Hub created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hub in hubs %}
+                <tr>
+                    <td><a href="{% url 'hubs:detail' hub.id %}" class="text-decoration-none">{{ hub.name }}</a></td>
+                    <td>{% if hub.category %}<span class="hub-category">{{ hub.category }}</span>{% else %}<span class="text-muted">&ndash;</span>{% endif %}</td>
+                    <td>
+                        {{ hub.requested_by.get_full_name|default:hub.requested_by.username }}
+                        {% if hub.requested_by_id == user.id %}<span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">you</span>{% endif %}
+                    </td>
+                    <td class="text-muted">{{ hub.created_at|date:"M j, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<section class="card p-5 text-center">
+    <h2 class="h5">You haven't joined any Hubs yet</h2>
+    <p class="text-muted mb-3">Browse the Hubs and join one that fits your hobbies.</p>
+    <div><a href="{% url 'hubs:list' %}" class="btn btn-primary hub-action d-inline-flex align-items-center">Browse Hubs</a></div>
+</section>
+{% endif %}
+
+{% include 'hubs/_sql_box.html' %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Suggested Hubs · Hobby Corner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/hubs/hubs.css' %}">{% endblock %}
+{% block content %}
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Suggested Hubs</h1>
+        <p class="text-muted mb-0">Hubs joined by people who share a Hub with you, that you haven't joined yet.</p>
+    </div>
+    <a href="{% url 'hubs:list' %}" class="btn btn-outline-secondary hub-action d-inline-flex align-items-center">All Hubs</a>
+</header>
+
+{% if hubs %}
+<ul class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-0">
+    {% for hub in hubs %}
+    <li class="col">
+        <article class="card hub-card h-100 p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <h2 class="h5 mb-0">
+                    <a href="{% url 'hubs:detail' hub.id %}" class="text-decoration-none text-dark">{{ hub.name }}</a>
+                </h2>
+                {% if hub.category %}<span class="hub-category">{{ hub.category }}</span>{% endif %}
+            </div>
+            <p class="text-muted small flex-grow-1">
+                {{ hub.description|truncatewords:22|default:"No description yet." }}
+            </p>
+            <div class="d-flex justify-content-between align-items-center gap-2">
+                <span class="small text-muted">{{ hub.shared_members }} {{ hub.shared_members|pluralize:"person,people" }} from your Hubs</span>
+                <form method="post" action="{% url 'hubs:join' hub.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-primary hub-action">Join</button>
+                </form>
+            </div>
+        </article>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<section class="card p-5 text-center">
+    <h2 class="h5">No suggestions yet</h2>
+    <p class="text-muted mb-3">Join a Hub that has other members and Hubs they belong to will show up here.</p>
+    <div><a href="{% url 'hubs:list' %}" class="btn btn-primary hub-action d-inline-flex align-items-center">Browse Hubs</a></div>
+</section>
+{% endif %}
+
+<section class="card p-4 mt-4" aria-labelledby="how-title">
+    <h2 class="h5 mb-3" id="how-title">How the nested query works</h2>
+    <ol class="mb-0">
+        <li><strong>Innermost:</strong> the Hubs you belong to.</li>
+        <li><strong>Next level:</strong> the other people who belong to those Hubs.</li>
+        <li><strong>Next level:</strong> every Hub those people belong to.</li>
+        <li><strong>Outer query:</strong> the approved Hubs from that list that you have not joined.</li>
+    </ol>
+</section>
+
+{% include 'hubs/_sql_box.html' %}
+{% endblock %}

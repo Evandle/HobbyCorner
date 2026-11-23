@@ -11,6 +11,8 @@
                 Review requests ({{ pending_review_count }})
             </a>
         {% endif %}
+        <a href="{% url 'hubs:mine' %}" class="btn btn-outline-secondary hub-action d-inline-flex align-items-center">My Hubs</a>
+        <a href="{% url 'hubs:suggested' %}" class="btn btn-outline-secondary hub-action d-inline-flex align-items-center">Suggested</a>
         <a href="{% url 'hubs:request' %}" class="btn btn-primary hub-action d-inline-flex align-items-center">+ Request a Hub</a>
     </div>
 </header>
