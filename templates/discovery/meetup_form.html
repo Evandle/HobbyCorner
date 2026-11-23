@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Plan a meetup · Hobby Corner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/discovery/discovery.css' %}">{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card p-4 p-md-5">
+            <h1 class="h2 mb-1">Plan a meetup</h1>
+            <p class="text-muted mb-4">
+                Pick a Hub, a campus area and a time. People in your Hub, and people around that area, will see it.
+                Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.
+            </p>
+            <form method="post" action="{% url 'discovery:new' %}">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div>
+                {% endif %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="text-danger" aria-hidden="true">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+                        {% for error in field.errors %}<div class="text-danger small mt-1" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary discovery-action w-100">Plan meetup</button>
+            </form>
+            <p class="text-center mt-3 mb-0"><a href="{% url 'discovery:list' %}">Cancel</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/discovery/discovery.js' %}"></script>{% endblock %}

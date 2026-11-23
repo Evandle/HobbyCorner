@@ -1,0 +1,50 @@
+{# One meetup. Header = Hub + badges, details = a definition list, footer = actions. #}
+<article class="card meetup-card h-100 p-4">
+    <header class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <h2 class="h5 mb-0">
+            <a href="{% url 'hubs:detail' meetup.hub_id %}" class="text-decoration-none text-dark">{{ meetup.hub.name }}</a>
+        </h2>
+        <span class="d-flex flex-wrap justify-content-end gap-1">
+            {% if meetup.scheduled_time <= now %}<span class="meetup-badge meetup-badge-live">Happening now</span>{% endif %}
+            {% if meetup.is_nearby %}<span class="meetup-badge">Near you</span>{% endif %}
+        </span>
+    </header>
+    <dl class="meetup-details mb-3">
+        <dt class="visually-hidden">When</dt>
+        <dd class="mb-1">
+            <time datetime="{{ meetup.scheduled_time|date:'c' }}">{{ meetup.scheduled_time|date:"D, M j · g:i A" }}</time>
+            <span class="text-muted small">
+                {% if meetup.scheduled_time <= now %}(started {{ meetup.scheduled_time|timesince }} ago){% else %}(in {{ meetup.scheduled_time|timeuntil }}){% endif %}
+            </span>
+        </dd>
+        <dt class="visually-hidden">Where</dt>
+        <dd class="mb-1">📍 {{ meetup.location.name }}</dd>
+        <dt class="visually-hidden">Planned by</dt>
+        <dd class="mb-1 small text-muted">Planned by {{ meetup.created_by.first_name|default:meetup.created_by.username }}</dd>
+        <dt class="visually-hidden">Who is coming</dt>
+        <dd class="mb-0 small">{{ meetup.going }} going · {{ meetup.interested }} interested</dd>
+    </dl>
+    <footer class="d-flex flex-wrap gap-2 align-items-center">
+        {% if meetup.is_member %}
+            <form method="post" action="{% url 'discovery:rsvp' meetup.id %}" class="d-flex flex-wrap gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" name="status" value="interested" aria-pressed="{% if meetup.my_status == 'interested' %}true{% else %}false{% endif %}"
+                        class="btn {% if meetup.my_status == 'interested' %}btn-primary{% else %}btn-outline-primary{% endif %} discovery-action">I'm interested</button>
+                <button type="submit" name="status" value="going" aria-pressed="{% if meetup.my_status == 'going' %}true{% else %}false{% endif %}"
+                        class="btn {% if meetup.my_status == 'going' %}btn-primary{% else %}btn-outline-primary{% endif %} discovery-action">I'm going</button>
+                {% if meetup.my_status %}
+                    <button type="submit" name="status" value="none" class="btn btn-link discovery-action">Take back my answer</button>
+                {% endif %}
+            </form>
+        {% else %}
+            <a href="{% url 'hubs:detail' meetup.hub_id %}" class="btn btn-outline-secondary discovery-action d-inline-flex align-items-center">Join Hub to RSVP</a>
+        {% endif %}
+        {% if meetup.created_by_id == request.user.id %}
+            <form method="post" action="{% url 'discovery:cancel' meetup.id %}" data-confirm="Cancel this meetup? Everyone's answers will be removed.">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger discovery-action">Cancel meetup</button>
+            </form>
+        {% endif %}
+    </footer>
+</article>

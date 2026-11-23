@@ -14,6 +14,7 @@ urlpatterns = [
     path("settings/", include("apps.user_settings.urls")),
     path("hubs/", include("apps.hubs.urls")),
     path("chat/", include("apps.chat.urls")),
+    path("discover/", include("apps.discovery.urls")),
     path("", include("apps.home.urls")),
 ]
 

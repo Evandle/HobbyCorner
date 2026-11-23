@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static tz %}
+{% block title %}Discover · Hobby Corner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/discovery/discovery.css' %}">{% endblock %}
+{% block content %}
+{% get_current_timezone as TIME_ZONE %}
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h2 mb-0">Meetups{% if hub %} · {{ hub.name }}{% endif %}</h1>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        {% if hub %}<a href="{% url 'discovery:list' %}" class="small text-decoration-none">Show all meetups</a>{% endif %}
+        <a href="{% url 'discovery:new' %}{% if hub %}?hub={{ hub.id }}{% endif %}" class="btn btn-primary discovery-action d-inline-flex align-items-center">+ Plan a meetup</a>
+    </div>
+</header>
+<p class="small text-muted mb-1">
+    Coming up in your Hubs and around your campus area. Times are in {{ TIME_ZONE }}.
+    No pressure: you can change your answer any time.
+</p>
+{% if not has_place %}
+    <p class="small mb-3"><a href="{% url 'profile:profile' %}">Set your campus area</a> in your profile to see meetups near you.</p>
+{% endif %}
+
+{% if meetups %}
+<ul class="list-unstyled row row-cols-1 row-cols-md-2 g-4 mb-0 mt-1">
+    {% for meetup in meetups %}<li class="col">{% include 'discovery/_meetup_card.html' %}</li>{% endfor %}
+</ul>
+{% else %}
+<section class="card p-5 text-center mt-3">
+    <h2 class="h5">No meetups coming up</h2>
+    <p class="text-muted mb-0">When a Hub you joined plans one, or one is planned at your campus area, it shows up here.</p>
+</section>
+{% endif %}
+{% include 'discovery/_confirm_dialog.html' %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/discovery/discovery.js' %}"></script>{% endblock %}
