@@ -1,7 +1,16 @@
 {# One message. Used by the page and (later) by the live-update endpoint, so the markup lives in one place. #}
 <article class="chat-message{% if message.sender_id == request.user.id %} chat-message-mine{% endif %}" data-message-id="{{ message.id }}">
-    <header class="chat-meta">
-        <strong>{{ message.sender.first_name|default:message.sender.username }}</strong>
+    <header class="chat-meta d-flex align-items-center gap-2">
+        {% if message.sender.profile.profile_image %}
+            <img src="{{ message.sender.profile.profile_image.url }}" class="chat-avatar" alt="" loading="lazy">
+        {% else %}
+            <span class="chat-avatar chat-avatar-fallback" aria-hidden="true">{{ message.sender.username|slice:":1"|upper }}</span>
+        {% endif %}
+        {% if message.sender_id == request.user.id %}
+            <strong>{{ message.sender.first_name|default:message.sender.username }}</strong>
+        {% else %}
+            <strong><a href="{% url 'safety:person' message.sender.username %}" class="text-decoration-none text-reset">{{ message.sender.first_name|default:message.sender.username }}</a></strong>
+        {% endif %}
         <time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"H:i" }}</time>
     </header>
     {% if message.content %}<p class="chat-text">{{ message.content|linebreaksbr }}</p>{% endif %}

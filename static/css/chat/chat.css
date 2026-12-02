@@ -52,3 +52,6 @@
 }
 .chat-new[hidden] { display: none; }
 .chat-new:focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; }
+
+.chat-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.chat-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; background: #eef2ff; color: #4338ca; font-size: 0.8rem; font-weight: 700; }

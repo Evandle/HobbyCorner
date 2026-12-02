@@ -219,3 +219,24 @@ class DeletingTests(ChatTestCase):
         page = self.client.get(self.room_url).content.decode()
         self.assertIn(self.delete_url(mine), page)
         self.assertNotIn(self.delete_url(theirs), page)
+
+
+class AvatarTests(ChatTestCase):
+    def test_a_message_shows_the_senders_picture_or_an_initial(self):
+        from apps.profile.models import Profile
+
+        Profile.objects.create(user=self.friend, university_email="fred@example.com", profile_image="profile/fred.png")
+        self.say(self.friend, "with a picture")
+        self.say(self.member, "without one")
+        page = self.client.get(self.room_url).content.decode()
+        self.assertIn('class="chat-avatar"', page)
+        self.assertIn("profile/fred.png", page)
+        self.assertIn("chat-avatar-fallback", page)
+
+    def test_live_updates_carry_avatars_too(self):
+        from apps.profile.models import Profile
+
+        Profile.objects.create(user=self.friend, university_email="fred@example.com", profile_image="profile/fred.png")
+        self.say(self.friend, "hello")
+        html = self.client.get(reverse("chat:poll", args=[self.hub.id]), {"after": 0}).json()["html"]
+        self.assertIn("profile/fred.png", html)

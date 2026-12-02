@@ -44,7 +44,7 @@ def room(request, hub_id):
     else:
         form = MessageForm()
 
-    newest = hub.messages.recent().select_related("sender").order_by("-id")[:MESSAGES_SHOWN]
+    newest = hub.messages.recent().exclude(sender__blocked_by__blocker=request.user).select_related("sender", "sender__profile").order_by("-id")[:MESSAGES_SHOWN]
     chat_messages = list(newest)[::-1]  # oldest first, like a conversation
     return render(request, "chat/room.html", {
         "hub": hub,
@@ -87,7 +87,7 @@ def poll(request, hub_id):
     # Oldest first, in batches: if more than MESSAGES_SHOWN are waiting, the
     # next poll (from the new last_id) picks up the rest, so none are skipped.
     new = list(
-        hub.messages.recent().filter(id__gt=after).select_related("sender").order_by("id")[:MESSAGES_SHOWN]
+        hub.messages.recent().filter(id__gt=after).exclude(sender__blocked_by__blocker=request.user).select_related("sender", "sender__profile").order_by("id")[:MESSAGES_SHOWN]
     )
     html = "".join(
         render_to_string("chat/_message.html", {"message": message, "hub": hub}, request=request)
