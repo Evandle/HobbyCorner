@@ -33,6 +33,7 @@ def upcoming_meetups(user, hub_id=None, limit=MAX_SHOWN):
         )
         # Subqueries (not joins), so a meetup can never appear twice.
         .filter(Q(hub_id__in=my_hubs) | Q(location_id__in=my_places))
+        .exclude(created_by__blocked_by__blocker=user)
         .select_related("hub", "location", "created_by")
         .annotate(
             going=Count("rsvps", filter=Q(rsvps__status=status.GOING)),

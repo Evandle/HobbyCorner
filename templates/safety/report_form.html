@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Report {{ person.username }} · Hobby Corner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/safety/safety.css' %}">{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card p-4 p-md-5">
+            <h1 class="h2 mb-1">Report {{ person.first_name|default:person.username }}</h1>
+            <p class="text-muted mb-4">Tell a moderator what happened. They review every report, and the person is not told who reported them.</p>
+            <form method="post" action="{% url 'safety:report' person.username %}">
+                {% csrf_token %}
+                <label for="{{ form.reason.id_for_label }}" class="form-label">What happened? <span class="text-danger" aria-hidden="true">*</span></label>
+                {{ form.reason }}
+                <div class="form-text">Up to 500 characters.</div>
+                {% for error in form.reason.errors %}<div class="text-danger small mt-1" role="alert">{{ error }}</div>{% endfor %}
+                <button type="submit" class="btn btn-danger safety-action w-100 mt-3">Send report</button>
+            </form>
+            <p class="text-center mt-3 mb-0"><a href="{% url 'safety:person' person.username %}">Cancel</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/safety/safety.js' %}"></script>{% endblock %}

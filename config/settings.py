@@ -52,6 +52,8 @@ INSTALLED_APPS = [
     # Shared lookup / model-only apps (no screens of their own yet)
     "apps.locations",
     "apps.ratings",
+    "apps.safety",
+    "apps.notifications",
     "apps.discovery",   # models only; the Discovery screen is not wired in yet
     "apps.dbsecurity",  # turns on Supabase row-level security after migrate
 ]

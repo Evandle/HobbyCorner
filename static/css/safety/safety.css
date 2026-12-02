@@ -1,0 +1,6 @@
+/* Safety feature: member pages, reports, review. */
+.person-avatar { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; margin-left: auto; margin-right: auto; }
+.person-avatar-fallback { display: flex; align-items: center; justify-content: center; background: #eef2ff; color: #4338ca; font-size: 2.5rem; font-weight: 700; }
+.person-pill { display: inline-block; background: #eef2ff; color: #4338ca; border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.85rem; margin: 0.15rem; }
+.safety-action { min-height: 3rem; }
+.confirm-dialog { border: none; border-radius: 1rem; padding: 1.5rem; width: min(24rem, calc(100% - 2rem)); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }

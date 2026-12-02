@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Reports · Hobby Corner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/safety/safety.css' %}">{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">Reports waiting for review</h1>
+{% if pending %}
+<ul class="list-unstyled mb-0">
+    {% for report in pending %}
+    <li>
+        <article class="card p-4 mb-3">
+            <div class="d-flex flex-wrap justify-content-between gap-3">
+                <div>
+                    <h2 class="h5 mb-1">About <a href="{% url 'safety:person' report.reported_user.username %}">{{ report.reported_user.username }}</a></h2>
+                    <p class="mb-1">{{ report.reason|linebreaksbr }}</p>
+                    <p class="small text-muted mb-0">Reported by {{ report.reporter.username }} · {{ report.created_at|date:"M j, Y g:i A" }}</p>
+                </div>
+                <div class="d-flex gap-2 align-items-start">
+                    <form method="post" action="{% url 'safety:uphold' report.id %}" data-confirm="Uphold this report? It lowers {{ report.reported_user.username }}'s trust rating by 10 points.">
+                        {% csrf_token %}<button type="submit" class="btn btn-danger safety-action">Uphold</button>
+                    </form>
+                    <form method="post" action="{% url 'safety:dismiss' report.id %}">
+                        {% csrf_token %}<button type="submit" class="btn btn-outline-secondary safety-action">Dismiss</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<section class="card p-5 text-center"><h2 class="h5">All caught up</h2><p class="text-muted mb-0">No reports are waiting.</p></section>
+{% endif %}
+{% include 'safety/_confirm_dialog.html' %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/safety/safety.js' %}"></script>{% endblock %}

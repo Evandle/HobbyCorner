@@ -17,11 +17,14 @@ class Rating(models.Model):
         related_name="ratings_received",
     )
     score = models.PositiveSmallIntegerField()
+    comment = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = "ratings"
         constraints = [
+            models.UniqueConstraint(fields=["rater", "rated_user"], name="unique_rating_per_pair"),
+            models.CheckConstraint(condition=~models.Q(rater=models.F("rated_user")), name="rating_no_self_rating"),
             models.CheckConstraint(
                 condition=models.Q(score__gte=1, score__lte=5),
                 name="rating_score_1_to_5",

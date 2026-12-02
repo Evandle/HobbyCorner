@@ -6,6 +6,7 @@ from django.utils import timezone
 from apps.chat.models import FRESH_START_WINDOW
 from apps.discovery.queries import upcoming_meetups
 from apps.hubs.models import Hub
+from apps.notifications.models import Notification
 from apps.profile.models import Profile
 
 
@@ -26,5 +27,6 @@ def home_view(request):
         "joined_hubs": joined_hubs,
         "active_hubs": [hub for hub in joined_hubs if hub.recent_messages],
         "nearby_meetups": list(upcoming_meetups(request.user, limit=3)),
+        "recent_notifications": list(Notification.objects.filter(user=request.user).select_related("user")[:3]),
     }
     return render(request, "home/home.html", context)

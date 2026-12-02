@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ person.get_full_name|default:person.username }} · Hobby Corner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/safety/safety.css' %}">{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <article class="card p-4 h-100 text-center">
+            {% if profile.profile_image %}
+                <img src="{{ profile.profile_image.url }}" class="person-avatar mb-2" alt="Photo of {{ person.get_full_name|default:person.username }}">
+            {% else %}
+                <div class="person-avatar person-avatar-fallback mb-2" aria-hidden="true">{{ person.username|slice:":1"|upper }}</div>
+            {% endif %}
+            <h1 class="h3 mb-0">{{ person.get_full_name|default:person.username }}</h1>
+            <p class="text-muted mb-2">@{{ person.username }}</p>
+            <p><span class="badge bg-success-subtle text-success-emphasis px-3 py-2">Trust rating: {{ trust_rating }}%</span></p>
+            {% if profile.location %}<p class="small text-muted mb-2">📍 {{ profile.location }}</p>{% endif %}
+            {% if profile.bio %}<p class="mb-3">{{ profile.bio|linebreaksbr }}</p>{% endif %}
+
+            <section aria-labelledby="p-interests" class="mb-3">
+                <h2 class="h6" id="p-interests">Interests</h2>
+                {% if interests %}
+                    <ul class="list-unstyled d-flex flex-wrap justify-content-center mb-0">
+                        {% for interest in interests %}<li class="person-pill">{{ interest.name }}</li>{% endfor %}
+                    </ul>
+                {% else %}<p class="small text-muted mb-0">None listed.</p>{% endif %}
+            </section>
+            <section aria-labelledby="p-hubs">
+                <h2 class="h6" id="p-hubs">{% if is_self %}Your Hubs{% else %}Hubs you share{% endif %}</h2>
+                <ul class="list-unstyled d-flex flex-wrap justify-content-center mb-0">
+                    {% for hub in shared_hubs %}
+                        <li><a class="person-pill text-decoration-none" href="{% url 'hubs:detail' hub.id %}">{{ hub.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </article>
+    </div>
+
+    <div class="col-lg-7">
+        {% if is_self %}
+            <section class="card p-4">
+                <p class="mb-2">This is how other members see you.</p>
+                <a href="{% url 'profile:profile' %}">Edit your profile</a>
+            </section>
+        {% else %}
+            {% if i_blocked %}
+                <section class="card p-4 mb-4" aria-labelledby="s-blocked">
+                    <h2 class="h5" id="s-blocked">You blocked {{ person.first_name|default:person.username }}</h2>
+                    <p class="text-muted">Their chat messages and meetups are hidden from you.</p>
+                    <form method="post" action="{% url 'safety:unblock' person.username %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary safety-action">Unblock</button>
+                    </form>
+                </section>
+            {% else %}
+                <section class="card p-4 mb-4" aria-labelledby="s-rate">
+                    <h2 class="h5" id="s-rate">Rate {{ person.first_name|default:person.username }}</h2>
+                    <form method="post" action="{% url 'ratings:rate' person.username %}">
+                        {% csrf_token %}
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6">How was it to interact with them? (1 = poor, 5 = great)</legend>
+                            {% for n in "12345" %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="score" id="score-{{ n }}" value="{{ n }}"{% if my_rating and my_rating.score|stringformat:"d" == n %} checked{% endif %} required>
+                                    <label class="form-check-label" for="score-{{ n }}">{{ n }}</label>
+                                </div>
+                            {% endfor %}
+                        </fieldset>
+                        <label for="rate-comment" class="form-label">Comment (optional)</label>
+                        <textarea id="rate-comment" name="comment" rows="2" maxlength="300" class="form-control mb-3">{{ my_rating.comment }}</textarea>
+                        <button type="submit" class="btn btn-primary safety-action">{% if my_rating %}Update rating{% else %}Save rating{% endif %}</button>
+                    </form>
+                </section>
+            {% endif %}
+            <section class="card p-4" aria-labelledby="s-safety">
+                <h2 class="h5" id="s-safety">Something wrong?</h2>
+                <p class="text-muted">Reports go to a moderator. Blocking hides this person from you straight away.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'safety:report' person.username %}" class="btn btn-outline-danger safety-action d-inline-flex align-items-center">Report this person</a>
+                    {% if not i_blocked %}
+                        <form method="post" action="{% url 'safety:block' person.username %}"
+                              data-confirm="Block {{ person.first_name|default:person.username }}? Their messages and meetups will be hidden from you.">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-secondary safety-action">Block</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+</div>
+{% include 'safety/_confirm_dialog.html' %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/safety/safety.js' %}"></script>{% endblock %}

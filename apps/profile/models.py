@@ -5,6 +5,15 @@ from django.db.models import Avg
 from .validators import validate_university_email
 
 
+def trust_rating_for(user):
+    """Derived, never stored (see the ERD): the average rating received (1 to 5) as a
+    percentage, 100 until somebody has rated you, minus 10 for every report a moderator upheld."""
+    average = user.ratings_received.aggregate(avg=Avg("score"))["avg"]
+    base = 100 if average is None else round(average / 5 * 100)
+    upheld = user.reports_received.filter(status="reviewed").count()
+    return max(0, base - 10 * upheld)
+
+
 class Interest(models.Model):
     name = models.CharField(max_length=100, unique=True)
 
@@ -53,10 +62,7 @@ class Profile(models.Model):
 
     @property
     def trust_rating(self):
-        """Derived, never stored (see the ERD): the average rating received
-        (1 to 5) as a percentage. 100 until somebody has rated you."""
-        average = self.user.ratings_received.aggregate(avg=Avg("score"))["avg"]
-        return 100 if average is None else round(average / 5 * 100)
+        return trust_rating_for(self.user)
 
     def interest_list(self):
         return [interest.name for interest in self.interests.all()]
