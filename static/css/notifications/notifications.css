@@ -1,0 +1,4 @@
+/* Notifications feature. */
+.notification-unread { border-left: 4px solid #4338ca; background: #f5f3ff; }
+.notif-kind { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; }
+.notif-action { min-height: 2.75rem; }

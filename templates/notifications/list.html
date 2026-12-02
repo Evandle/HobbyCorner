@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Notifications · Hobby Corner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/notifications/notifications.css' %}">{% endblock %}
+{% block content %}
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h2 mb-0">Notifications</h1>
+    {% if notifications %}
+        <form method="post" action="{% url 'notifications:read_all' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary notif-action">Mark all as read</button>
+        </form>
+    {% endif %}
+</header>
+{% if notifications %}
+<ul class="list-unstyled mb-0">
+    {% for n in notifications %}
+    <li class="card p-3 mb-2 {% if not n.is_read %}notification-unread{% endif %}">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+                <span class="notif-kind">{{ n.get_notif_type_display }}</span>
+                <p class="mb-1">{{ n.message }}</p>
+                <p class="small text-muted mb-0">{{ n.created_at|timesince }} ago</p>
+            </div>
+            {% if n.link %}<a href="{{ n.link }}" class="btn btn-outline-primary btn-sm notif-action d-inline-flex align-items-center">View</a>{% endif %}
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<section class="card p-5 text-center"><h2 class="h5">No notifications yet</h2><p class="text-muted mb-0">Ratings, report decisions and new meetups near you show up here.</p></section>
+{% endif %}
+{% endblock %}
