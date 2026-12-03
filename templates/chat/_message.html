@@ -2,7 +2,7 @@
 <article class="chat-message{% if message.sender_id == request.user.id %} chat-message-mine{% endif %}" data-message-id="{{ message.id }}">
     <header class="chat-meta d-flex align-items-center gap-2">
         {% if message.sender.profile.profile_image %}
-            <img src="{{ message.sender.profile.profile_image.url }}" class="chat-avatar" alt="" loading="lazy">
+            <img src="{{ message.sender.profile.profile_image.url }}" class="chat-avatar" width="28" height="28" alt="" loading="lazy">
         {% else %}
             <span class="chat-avatar chat-avatar-fallback" aria-hidden="true">{{ message.sender.username|slice:":1"|upper }}</span>
         {% endif %}

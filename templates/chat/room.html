@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{ hub.name }} chat · Hobby Corner{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/chat/chat.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/chat/chat.css' %}?v=2">{% endblock %}
 {% block content %}
 <a href="{% url 'hubs:detail' hub.id %}" class="text-decoration-none small">← {{ hub.name }}</a>
 <h1 class="h3 mt-2 mb-1">{{ hub.name }} chat</h1>

@@ -240,3 +240,14 @@ class AvatarTests(ChatTestCase):
         self.say(self.friend, "hello")
         html = self.client.get(reverse("chat:poll", args=[self.hub.id]), {"after": 0}).json()["html"]
         self.assertIn("profile/fred.png", html)
+
+    def test_avatars_have_a_fixed_size_even_if_the_stylesheet_is_stale(self):
+        from apps.profile.models import Profile
+
+        Profile.objects.create(user=self.friend, university_email="fred@example.com", profile_image="profile/fred.png")
+        self.say(self.friend, "hello")
+        page = self.client.get(self.room_url).content.decode()
+        live = self.client.get(reverse("chat:poll", args=[self.hub.id]), {"after": 0}).json()["html"]
+        for html in (page, live):
+            self.assertIn('class="chat-avatar" width="28" height="28"', html)
+        self.assertIn("chat.css?v=", page)

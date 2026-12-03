@@ -7,7 +7,7 @@
     <div class="col-lg-5">
         <article class="card p-4 h-100 text-center">
             {% if profile.profile_image %}
-                <img src="{{ profile.profile_image.url }}" class="person-avatar mb-2" alt="Photo of {{ person.get_full_name|default:person.username }}">
+                <img src="{{ profile.profile_image.url }}" class="person-avatar mb-2" width="112" height="112" alt="Photo of {{ person.get_full_name|default:person.username }}">
             {% else %}
                 <div class="person-avatar person-avatar-fallback mb-2" aria-hidden="true">{{ person.username|slice:":1"|upper }}</div>
             {% endif %}
